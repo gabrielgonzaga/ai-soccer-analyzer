@@ -6,7 +6,7 @@ Welcome! This is the master guidelines index for the **Soccer CV Tactical Analyt
 
 ## 1. Specifications Directory & Files
 
-All core specifications, requirements, and testing architectures reside here. Do not distribute specs in other folders.
+All core specifications, requirements, and testing architectures reside here. Do not distribute specs in other folders. Always refer to those files when implementing a feature.
 
 | Specification File | Purpose & Contents |
 | :--- | :--- |
@@ -14,6 +14,7 @@ All core specifications, requirements, and testing architectures reside here. Do
 | **[`spec/research_report.md`](spec/research_report.md)** | 2025–2026 computer vision trends (YOLOv11 + SAM 2 tracking), sports models, and research repositories. |
 | **[`spec/system_architecture.md`](spec/system_architecture.md)** | Google Cloud service map, component specifications, and the unified JSON tracking coordinates schema. |
 | **[`spec/tdd_strategy.md`](spec/tdd_strategy.md)** | Isolated testing setups (pytest, Jest, flutter_test), mocking definitions, and the Cloud Build pipeline. |
+| **[`spec/design.md`](spec/design.md)** | Brand identity, design system tokens, typography rules, color palettes, and UI rules following the Google Labs `DESIGN.md` standard. |
 
 ---
 
@@ -29,6 +30,10 @@ All core specifications, requirements, and testing architectures reside here. Do
 
 ### Rule 1: "Specs-First" Changes
 Always edit the appropriate specification file under `spec/` or `product.md` *before* implementing any code or API modifications.
+
+* **Design System & Visual Consistency (`spec/design.md`)**:
+  * **When to use**: Always consult or edit `spec/design.md` before writing, refactoring, or reviewing any user interface code, CSS files, widgets, typography, or custom layout elements.
+  * **How to use**: This file strictly follows the **Google Labs `DESIGN.md` specification** (combining YAML front matter design tokens with detailed markdown visual rationale). Any proposed alterations to the visual theme, colors, typography styles, or layout margins must be defined in `spec/design.md` first to guarantee brand consistency and avoid AI-driven visual drift.
 
 ### Rule 2: Honor the Unified Data Schema
 The JSON tracking coordinate file (defined in `spec/system_architecture.md`) is the single source of truth between the Python worker and the Flutter client. Never change coordinate fields or metrics schemas without updating the spec first.
