@@ -1,0 +1,87 @@
+# Soccer CV Analytics: Google Cloud Build Pipeline Configuration
+
+steps:
+  # ==========================================
+  # PHASE 1: Python CV Engine Verification
+  # ==========================================
+  - name: 'python:3.10-slim'
+    id: 'python-tests'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        echo "Installing uv package manager..."
+        apt-get update && apt-get install -y curl
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        export PATH="/root/.local/bin:$PATH"
+        
+        if [ -f src/python_cv/requirements.txt ]; then
+          echo "Syncing Python dependencies..."
+          cd src/python_cv
+          uv pip install --system -r requirements.txt
+          
+          if [ -d tests ] || [ -f test_*.py ]; then
+            echo "Running PyTest suite..."
+            uv run pytest
+          else
+            echo "No pytest suite found yet. Bypassing."
+          fi
+        else
+          echo "No requirements.txt found in src/python_cv/. Bypassing."
+        fi
+
+  # ==========================================
+  # PHASE 2: TypeScript API Gateway Verification
+  # ==========================================
+  - name: 'node:20-slim'
+    id: 'typescript-tests'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        if [ -f src/api_gateway/package.json ]; then
+          echo "Installing Node.js dependencies..."
+          cd src/api_gateway
+          npm ci
+          
+          if [ -f prisma/schema.prisma ]; then
+            echo "Validating Prisma database schema..."
+            npx prisma validate
+          fi
+          
+          echo "Running Jest API test suite..."
+          npm run test --if-present
+        else
+          echo "No package.json found in src/api_gateway/. Bypassing."
+        fi
+
+  # ==========================================
+  # PHASE 3: Dart & Flutter Client Verification
+  # ==========================================
+  - name: 'ghcr.io/instrumentisto/flutter:stable'
+    id: 'flutter-tests'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        if [ -f src/flutter_client/pubspec.yaml ]; then
+          echo "Setting up Flutter client environment..."
+          cd src/flutter_client
+          flutter pub get
+          
+          echo "Running Flutter Dart analyzer..."
+          flutter analyze
+          
+          echo "Running Flutter Dart format check..."
+          flutter format --set-exit-if-changed .
+          
+          echo "Executing Flutter widget and unit test suites..."
+          flutter test
+        else
+          echo "No pubspec.yaml found in src/flutter_client/. Bypassing."
+        fi
+
+# Use larger machine type for faster concurrent image downloads and processing (optional)
+options:
+  machineType: 'E2_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY
